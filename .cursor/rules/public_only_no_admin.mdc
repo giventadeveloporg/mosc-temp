@@ -1,0 +1,63 @@
+---
+description: Public-only satellite — no /admin dashboard UI; keep MOSC redesign routes
+alwaysApply: true
+---
+
+# Public-only satellite (no admin UI)
+
+This repo is a **public-facing satellite** tenant. Admin CRUD lives on the primary app, not here.
+
+## **This tenant is public-only for `/admin`**
+
+- No `/admin` routes, no Header Admin menu, no `src/app/admin`
+- Do not add those trees back
+- **Keep** `src/app/mosc-redesign`, `src/app/mosc`, and related church public surfaces (this is the MOSC satellite)
+
+## **Keep**
+
+- Public Header and Footer
+- Clerk sign-in / sign-up (satellite → primary handshake)
+- `/api/proxy/*` (backend gateway — not admin UI)
+- Webhooks (Stripe, etc.)
+- Public product pages: events, gallery, membership, polls, focus-groups, sponsors, checkout
+- Typeahead: [`AdminListSearchCombobox`](mdc:src/components/search/AdminListSearchCombobox.tsx) under `src/components/search/` (not under `src/app/admin`)
+
+## **Before deleting admin**
+
+Grep public/runtime code for admin imports and **move helpers first**:
+
+```
+rg "from '@/app/admin" src --glob "!src/app/admin/**"
+```
+
+Move only functions public pages still call into `src/lib/...` or the public feature folder (`src/app/polls/`, `src/app/focus-groups/`, `src/lib/payments/`).
+
+```typescript
+// ✅ DO: public poll page imports public actions
+import { fetchEventPollServer } from '@/app/polls/ApiServerActions';
+
+// ❌ DON'T: public page imports the deleted admin tree
+import { fetchEventPollServer } from '@/app/admin/polls/ApiServerActions';
+```
+
+Never leave public code importing `@/app/admin` after the cut.
+
+## **Header / layout**
+
+```tsx
+// ✅ DO: Header with nav + avatar / sign-in only
+<Header hideMenuItems={false} />
+
+// ❌ DON'T: Admin menu or tenant-admin prop
+<Header isTenantAdmin={isTenantAdmin} />
+```
+
+- Do not render an Admin dropdown or `ADMIN_MENU`
+- Do not run layout `isTenantAdmin` profile lookup for an Admin menu
+- Do not call `/api/auth/admin-status` from the Header
+
+## **DO NOT**
+
+- Restore `/admin` pages, admin CRUD, WhatsApp admin, tenant-management UI, `EventForm`
+- Delete `public/images` or `documentation/` as part of this cut
+- Delete MOSC redesign / Syro public routes as part of the admin cut

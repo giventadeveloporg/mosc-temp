@@ -14,6 +14,7 @@ import HomeParticleBackground from '@/components/HomeParticleBackground';
 import { HomeSectionEyebrow } from '@/components/HomeSectionEyebrow';
 import { HomeSectionTitle } from '@/components/HomeSectionTitle';
 import EventCardResultsPanel from '@/components/competitions/EventCardResultsPanel';
+import { ShareButton } from '@/components/ShareButton';
 import PublicListSearchCombobox from '@/components/public/PublicListSearchCombobox';
 import {
   fetchPublicTypeahead,
@@ -282,10 +283,14 @@ export default function EventsPage() {
           processedEvents.push(event);
         });
 
-        // Sort by startDate to show earliest events first
+        // Future: earliest first; Past: newest first (match API sort + kcnj)
         processedEvents.sort((a, b) => {
           if (!a.startDate || !b.startDate) return 0;
-          return new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+          const aKey = a.startDate.split('T')[0];
+          const bKey = b.startDate.split('T')[0];
+          return loadingPastEvents
+            ? bKey.localeCompare(aKey)
+            : aKey.localeCompare(bKey);
         });
 
         // Limit to EVENTS_PAGE_SIZE (20) events for display after filtering
@@ -1097,12 +1102,37 @@ export default function EventsPage() {
                 const showDonationButton = isDonationBasedEvent(event) && isUpcomingLocal && !isTicketedFundraiserEvent(event);
                 const showResultsButton = event.isCompetitionEvent === true && !isUpcomingLocal;
                 const resultsOpen = !!(event.id && expandedResults[event.id]);
+                let calendarLink: string | null = null;
+                if (isUpcomingLocal && event.startDate && event.startTime) {
+                  const start = toGoogleCalendarDate(event.startDate, event.startTime);
+                  const end = toGoogleCalendarDate(event.endDate || event.startDate, event.endTime || event.startTime);
+                  if (start && end) {
+                    calendarLink = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(event.title)}&dates=${start}/${end}&details=${encodeURIComponent(event.description || '')}&location=${encodeURIComponent(event.location || '')}`;
+                  }
+                }
 
                         // Don't render if no buttons should be shown
-                        if (!showRegisterButton && !buyTicketsTarget && !showDonationButton && !showResultsButton) return null;
+                        if (!showRegisterButton && !buyTicketsTarget && !showDonationButton && !showResultsButton && !calendarLink) return null;
 
                         return (
-                          <div className={`absolute top-4 right-4 lg:top-6 lg:right-6 z-10 ${showRegisterButton && (buyTicketsTarget || showDonationButton || showResultsButton) ? 'flex flex-col gap-2' : ''}`}>
+                          <div className={`absolute top-4 right-4 lg:top-6 lg:right-6 z-10 ${showRegisterButton || buyTicketsTarget || showDonationButton || showResultsButton || calendarLink ? 'flex flex-col gap-2' : ''}`}>
+                            {calendarLink && (
+                              <a
+                                href={calendarLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex-shrink-0 h-14 rounded-xl bg-orange-100 hover:bg-orange-200 flex items-center justify-center gap-3 transition-all duration-300 hover:scale-105 px-6"
+                                title="Add to Calendar"
+                                aria-label="Add to Calendar"
+                              >
+                                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-orange-200 flex items-center justify-center">
+                                  <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                  </svg>
+                                </div>
+                                <span className="font-semibold text-orange-700">Add to Calendar</span>
+                              </a>
+                            )}
                             {/* Register Here Button - Show if registration is required */}
                             {showRegisterButton && registerTarget && (
                             <Link
@@ -1191,6 +1221,16 @@ export default function EventsPage() {
                           );
                         })()}
                       </div>
+                      {event.id != null && (
+                        <div className="px-4 py-3 flex justify-end">
+                          <ShareButton
+                            url={`/events/${event.id}`}
+                            title={event.title || 'Event'}
+                            text={event.title || 'Event'}
+                            className="flex-shrink-0 w-10 h-10 rounded-lg bg-violet-100 hover:bg-violet-200 flex items-center justify-center text-violet-700 transition-all duration-300 hover:scale-110"
+                          />
+                        </div>
+                      )}
                       {event.isCompetitionEvent === true && event.id && expandedResults[event.id] && (
                         <div className="px-4 pb-4">
                           <EventCardResultsPanel eventId={event.id} eventTitle={event.title} />

@@ -3,19 +3,22 @@
 import { useAuth, useClerk, useUser } from '@clerk/nextjs';
 import { useCallback, useEffect, useState } from 'react';
 import { isPrimaryHostname, isSatelliteHostname } from '@/lib/clerkSatellite';
-import { profileHasAdminRole } from '@/lib/utils';
 import { BRAND_PRIMARY_HOST } from '@/lib/brand';
 
 type UseHeaderAuthOptions = {
+  /** Ignored on public-only satellites — Admin menu is not shown. */
   isTenantAdmin?: boolean;
   logPrefix?: string;
 };
 
-export function useHeaderAuth({ isTenantAdmin, logPrefix = '[HeaderAuth]' }: UseHeaderAuthOptions = {}) {
+/**
+ * Shared sign-in / sign-out state for product + MOSC redesign headers.
+ * Admin role is always false here (satellite has no /admin UI).
+ */
+export function useHeaderAuth({ logPrefix = '[HeaderAuth]' }: UseHeaderAuthOptions = {}) {
   const { userId, isLoaded } = useAuth();
   const { user } = useUser();
   const { signOut } = useClerk();
-  const [isAdmin, setIsAdmin] = useState(!!isTenantAdmin);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [pendingSignOut, setPendingSignOut] = useState(false);
 
@@ -56,105 +59,6 @@ export function useHeaderAuth({ isTenantAdmin, logPrefix = '[HeaderAuth]' }: Use
     performSignOut();
   }, [pendingSignOut, isLoaded, signOut, logPrefix]);
 
-  useEffect(() => {
-    if (!isLoaded) {
-      setIsAdmin(!!isTenantAdmin);
-      return;
-    }
-
-    // Clear admin only when there is no Clerk userId.
-    if (!userId) {
-      setIsAdmin(false);
-      return;
-    }
-
-    // Wait for useUser() without clearing — requiring `user` too early caused Admin menu flicker.
-    if (!user) {
-      setIsAdmin(!!isTenantAdmin);
-      return;
-    }
-
-    let cancelled = false;
-
-    const applyAdminFallback = () => {
-      if (typeof isTenantAdmin === 'boolean') {
-        setIsAdmin(isTenantAdmin);
-        return;
-      }
-      const publicRole = user.publicMetadata?.role as string | undefined;
-      const orgRole = user.organizationMemberships?.[0]?.role;
-      setIsAdmin(
-        publicRole === 'admin' ||
-          publicRole === 'administrator' ||
-          orgRole === 'admin' ||
-          orgRole === 'org:admin'
-      );
-    };
-
-    const checkAdminStatus = async (attempt = 1): Promise<void> => {
-      try {
-        const tenantId = process.env.NEXT_PUBLIC_TENANT_ID;
-        if (!tenantId) {
-          if (!cancelled) applyAdminFallback();
-          return;
-        }
-
-        const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
-        const url = `${baseUrl}/api/proxy/user-profiles?userId.equals=${encodeURIComponent(userId)}&tenantId.equals=${encodeURIComponent(tenantId)}&size=1`;
-
-        const resp = await fetch(url, {
-          cache: 'no-store',
-          headers: { 'Content-Type': 'application/json' },
-        });
-
-        if (resp.ok) {
-          const data = await resp.json();
-          let profile;
-          if (Array.isArray(data)) {
-            profile = data[0];
-          } else if (data?.content && Array.isArray(data.content)) {
-            profile = data.content[0];
-          } else if (data && typeof data === 'object' && 'userId' in data) {
-            profile = data;
-          }
-          const adminResult = profile ? profileHasAdminRole(profile) : isTenantAdmin === true;
-          if (!cancelled) setIsAdmin(adminResult);
-        } else {
-          if (attempt < 2) {
-            await new Promise((r) => setTimeout(r, 2000));
-            if (!cancelled) return checkAdminStatus(attempt + 1);
-          }
-
-          if (!cancelled) applyAdminFallback();
-        }
-      } catch {
-        if (attempt < 2) {
-          await new Promise((r) => setTimeout(r, 2000));
-          if (!cancelled) return checkAdminStatus(attempt + 1);
-        }
-        if (!cancelled) applyAdminFallback();
-      }
-    };
-
-    checkAdminStatus();
-
-    const wasSynced = typeof window !== 'undefined' && sessionStorage.getItem('clerk_satellite_synced');
-    if (wasSynced) {
-      sessionStorage.removeItem('clerk_satellite_synced');
-      const syncTimer = setTimeout(() => {
-        if (!cancelled) checkAdminStatus();
-      }, 1500);
-      return () => {
-        cancelled = true;
-        clearTimeout(syncTimer);
-      };
-    }
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isLoaded, userId, user, isTenantAdmin]);
-
   const handleSignOut = useCallback(async () => {
     setIsSigningOut(true);
     localStorage.setItem('clerk_signout_broadcast', Date.now().toString());
@@ -194,7 +98,7 @@ export function useHeaderAuth({ isTenantAdmin, logPrefix = '[HeaderAuth]' }: Use
     userId,
     isLoaded,
     user,
-    isAdmin,
+    isAdmin: false as const,
     isSigningOut,
     handleSignOut,
   };

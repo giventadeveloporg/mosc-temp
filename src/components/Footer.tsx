@@ -9,6 +9,7 @@ import GoogleAdSenseRegion from "@/components/ads/GoogleAdSenseRegion";
 import AdSenseConsentBanner from "@/components/ads/AdSenseConsentBanner";
 import { InstagramIcon } from "@/components/icons/InstagramIcon";
 import { formatAddressBlock } from "@/lib/formatAddress";
+import { CopyFieldButton } from "@/components/CopyFieldButton";
 
 // Back-to-top button component with comprehensive styling
 const BackToTopButton = () => {
@@ -159,39 +160,38 @@ const Footer = () => {
 
               <div className="space-y-4">
                 {formattedAddress && (
-                  <div className="flex items-start space-x-3">
+                  <div className="flex items-start gap-3 min-w-0">
                     <MapPin size={18} className="text-blue-400 mt-1 flex-shrink-0" strokeWidth={2} />
-                    <p className="text-gray-400 font-inter text-sm leading-relaxed whitespace-pre-wrap">
+                    <p className="text-gray-400 font-inter text-sm leading-relaxed whitespace-pre-wrap min-w-0 flex-1">
                       {formattedAddress}
                     </p>
+                    <CopyFieldButton value={formattedAddress} label="address" />
                   </div>
                 )}
 
                 {contactPhone && (
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <Phone size={18} className="text-blue-400 flex-shrink-0" strokeWidth={2} />
-                    <p>
-                      <a
-                        href={`tel:${contactPhone.replace(/\s/g, '')}`}
-                        className="text-gray-300 hover:text-white font-inter text-sm transition-colors duration-300 focus:outline-none focus:text-white"
-                      >
-                        {contactPhone}
-                      </a>
-                    </p>
+                    <a
+                      href={`tel:${contactPhone.replace(/\s/g, '')}`}
+                      className="text-gray-300 hover:text-white font-inter text-sm transition-colors duration-300 focus:outline-none focus:text-white"
+                    >
+                      {contactPhone}
+                    </a>
+                    <CopyFieldButton value={contactPhone} label="phone number" />
                   </div>
                 )}
 
                 {contactEmail && (
-                  <div className="flex items-center space-x-3">
+                  <div className="flex items-center gap-3 min-w-0">
                     <Mail size={18} className="text-blue-400 flex-shrink-0" strokeWidth={2} />
-                    <p>
-                      <a
-                        href={`mailto:${contactEmail}`}
-                        className="text-blue-400 hover:text-blue-300 font-inter text-sm transition-colors duration-300 focus:outline-none focus:text-blue-300"
-                      >
-                        {contactEmail}
-                      </a>
-                    </p>
+                    <a
+                      href={`mailto:${contactEmail}`}
+                      className="text-blue-400 hover:text-blue-300 font-inter text-sm transition-colors duration-300 focus:outline-none focus:text-blue-300 break-all"
+                    >
+                      {contactEmail}
+                    </a>
+                    <CopyFieldButton value={contactEmail} label="email address" />
                   </div>
                 )}
               </div>

@@ -5,6 +5,7 @@ import {
   fetchTenantOrganizationForProfilePagesServer,
 } from '@/lib/profileSiteServer';
 import { ProfileContactPageClient } from '@/components/profile/ProfileContactPageClient';
+import { CopyFieldButton } from '@/components/CopyFieldButton';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,7 +44,10 @@ export default async function ProfileContactPage() {
         {address && (
           <div className="mb-8 p-4 bg-muted/50 rounded-xl border border-border/30">
             <p className="font-caption text-xs uppercase tracking-wide text-primary mb-1">Address</p>
-            <p className="font-body text-foreground">{address}</p>
+            <p className="font-body text-foreground inline-flex items-center gap-2 flex-wrap">
+              <span>{address}</span>
+              <CopyFieldButton value={address} label="address" />
+            </p>
           </div>
         )}
 

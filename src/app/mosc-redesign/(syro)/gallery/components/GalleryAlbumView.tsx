@@ -7,6 +7,7 @@ import SyroPageBanner from '../../components/SyroPageBanner';
 import { MoscGalleryVideoCard } from './MoscGalleryVideoCard';
 import { youtubeVideoId } from '@/lib/gallery/youtubeMedia';
 import type { AlbumYoutubeItem } from '@/app/gallery/ApiServerActions';
+import { ShareButton } from '@/components/ShareButton';
 
 interface Photo {
   src: string;
@@ -39,6 +40,16 @@ export default function GalleryAlbumView({ title, date, category, photos, videos
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const currentSlide = slides[currentIndex];
+  const lightboxShareUrl =
+    currentSlide?.kind === 'youtube'
+      ? currentSlide.youtubeUrl
+      : currentSlide?.kind === 'photo'
+        ? currentSlide.src
+        : '';
+  const lightboxShareTitle =
+    currentSlide?.kind === 'youtube' || currentSlide?.kind === 'photo'
+      ? currentSlide.title || title
+      : title;
 
   const openLightbox = (index: number) => {
     setCurrentIndex(index);
@@ -150,20 +161,32 @@ export default function GalleryAlbumView({ title, date, category, photos, videos
           role="dialog"
           aria-modal="true"
         >
-          {/* Close Button */}
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              closeLightbox();
-            }}
-            className="absolute top-4 right-4 z-[1110] inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white text-gray-900 shadow-lg hover:bg-gray-100"
-            aria-label="Close"
-            type="button"
-          >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <div className="absolute top-4 right-4 z-[1110] flex items-center gap-2">
+            {lightboxShareUrl ? (
+              <ShareButton
+                url={lightboxShareUrl}
+                title={lightboxShareTitle || 'Gallery photo'}
+                text={lightboxShareTitle || 'Gallery photo'}
+                className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-3 text-gray-900 shadow-lg hover:bg-gray-100"
+                label="Share"
+              >
+                <span className="text-sm font-semibold">Share</span>
+              </ShareButton>
+            ) : null}
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                closeLightbox();
+              }}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-white text-gray-900 shadow-lg hover:bg-gray-100"
+              aria-label="Close"
+              type="button"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
 
           {/* Previous Button */}
           <button

@@ -20,7 +20,6 @@ import { getTenantId, getApiBaseUrl, getAppUrlFromRequestHeaders, originFromRequ
 import { fetchWithJwtRetry } from "@/lib/proxyHandler";
 import { logServerFetchFailure } from "@/lib/logServerFetchFailure";
 import { profileHasAdminRole } from "@/lib/utils";
-import { resolveIsTenantAdmin } from "@/lib/resolveTenantAdminStatus";
 import { getAuthPrimaryHost, getClerkSatelliteHost, isSatelliteHostname } from "@/lib/clerkSatellite";
 import { buildClerkProfileInsert, decideClerkProfileIdentity } from "@/lib/clerkProfileIdentity";
 import { getSharedAdsensePublisherIdForMeta } from "@/lib/adsense/sharedPublisherId";
@@ -55,7 +54,6 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   debugLog('[LAYOUT] Root layout executing');
-  let isTenantAdmin = false;
   const satelliteDomain = getClerkSatelliteHost() || process.env.NEXT_PUBLIC_CLERK_DOMAIN || process.env.AMPLIFY_NEXT_PUBLIC_CLERK_DOMAIN || 'www.mosc-temp.com';
   let clerkProps: { isSatellite?: boolean; domain?: string; signInUrl?: string; signUpUrl?: string; allowedRedirectOrigins?: string[] } = {};
 
@@ -122,7 +120,7 @@ export default async function RootLayout({
     };
 
   // Determine tenant-scoped admin flag on the server
-  // Run auth + profile lookup on all routes that show the main Header (including /) so Admin menu appears for admins (per clerk_auth rule).
+  // Run auth + profile lookup on all routes that show the main Header (including /) so signed-in users get a user_profile row (membership/profile).
   // Only skip /mosc-old, /mosc, /mosc-redesign — ConditionalLayout does not render the main Header there.
   // CRITICAL: Also skip during Clerk satellite sync (?__clerk_synced=true). On the first
   // load after redirect from primary, the session cookie is being established for SUBSEQUENT
@@ -230,7 +228,6 @@ export default async function RootLayout({
 
                   if (identity.action === 'use') {
                     const owned = emailRows.find((row: { userId?: string; clerkUserId?: string }) => row?.userId === userId || row?.clerkUserId === userId);
-                    isTenantAdmin = profileHasAdminRole(owned);
                   } else if (identity.action === 'insert') {
                     debugLog('[Layout] Inserting a profile row for this Clerk user id');
                     const payload = buildClerkProfileInsert({
@@ -249,7 +246,6 @@ export default async function RootLayout({
                     });
                     if (createRes.ok) {
                       const created = await createRes.json().catch(() => null);
-                      isTenantAdmin = profileHasAdminRole(created ?? payload);
                     } else {
                       console.error('[Layout] Failed to insert Clerk profile:', createRes.status);
                     }
@@ -328,9 +324,7 @@ export default async function RootLayout({
                         tenantId: updated?.tenantId,
                         rawProfile: JSON.stringify(updated, null, 2)
                       });
-                      isTenantAdmin = profileHasAdminRole(updated);
                       debugLog('[Layout] ✅ Successfully updated userId. Admin status:', {
-                        isTenantAdmin,
                         userRole: updated?.userRole,
                         roleMatch: profileHasAdminRole(updated),
                         roleType: typeof updated?.userRole,
@@ -390,9 +384,7 @@ export default async function RootLayout({
               tenantId: p?.tenantId,
               rawProfile: JSON.stringify(p, null, 2)
             });
-            isTenantAdmin = profileHasAdminRole(p);
-            debugLog('[Layout] ✅ Found existing profile. Admin status:', {
-              isTenantAdmin,
+            debugLog('[Layout] ✅ Found existing profile:', {
               userRole: p?.userRole,
               roleMatch: profileHasAdminRole(p),
               roleType: typeof p?.userRole,
@@ -400,31 +392,19 @@ export default async function RootLayout({
             });
           }
         }
-
-        // Direct backend lookup (by-user + email fallback) when proxy path did not set admin
-        if (!isTenantAdmin) {
-          const email = currentUserData?.emailAddresses?.[0]?.emailAddress ?? null;
-          isTenantAdmin = await resolveIsTenantAdmin(userId, email);
-          debugLog('[Layout] resolveIsTenantAdmin fallback:', { isTenantAdmin, userId, email });
-        }
       }
     } catch (e) {
-      // Fail closed (no admin) on error
-      logServerFetchFailure('Layout admin status', e);
-      isTenantAdmin = false;
+      logServerFetchFailure('Layout profile bootstrap', e);
     }
   } else {
     // pathname empty - skip auth to avoid edge cases
     debugLog('[Layout] 🔍 No pathname, skipping auth checks');
-    isTenantAdmin = false;
   }
-
-  debugLog('[Layout] 🔍 Final admin status:', { isTenantAdmin, isPublicRoute, pathname });
+  debugLog('[Layout] Profile bootstrap finished:', { isPublicRoute, pathname });
   } catch (layoutError: unknown) {
     const err = layoutError instanceof Error ? layoutError : new Error(String(layoutError));
     console.error('[LAYOUT-ERROR] Root layout failed:', err.message);
     console.error('[LAYOUT-ERROR] Stack:', err.stack);
-    isTenantAdmin = false;
   }
 
   // Clerk v7 / Core 3: ClerkProvider must be inside <body>, not wrapping <html>.
@@ -457,7 +437,7 @@ export default async function RootLayout({
           <TrpcProvider>
             <TenantSettingsProvider>
               <ConditionalLayout
-                header={<Header hideMenuItems={false} isTenantAdmin={isTenantAdmin} />}
+                header={<Header hideMenuItems={false} />}
                 footer={<Footer />}
               >
                 {children}
@@ -495,7 +475,7 @@ export default async function RootLayout({
           <TrpcProvider>
             <TenantSettingsProvider>
               <ConditionalLayout
-                header={<Header hideMenuItems={false} isTenantAdmin={isTenantAdmin} />}
+                header={<Header hideMenuItems={false} />}
                 footer={<Footer />}
               >
                 {children}
