@@ -225,14 +225,13 @@ function UpcomingEventGlassCard({
                   </div>
                   <span className="text-lg font-semibold inline-flex flex-wrap items-center gap-2">
                     {event.location}
-                    <CopyFieldButton value={event.location} label="address" className="footer-copy-btn" />
+                    <CopyFieldButton value={event.location} label="address" />
                     {event.id != null && (
                       <ShareButton
                         url={`/events/${event.id}`}
                         title={event.title || 'Event'}
                         text={event.title || 'Event'}
-                        className="footer-copy-btn"
-                      />
+                        />
                     )}
                   </span>
                 </div>

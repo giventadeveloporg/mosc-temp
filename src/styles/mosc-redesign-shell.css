@@ -487,18 +487,17 @@
   filter: grayscale(1) brightness(1.4);
 }
 
-/* Optional full-bleed photo wash — embedded, not a focal image */
+/* Shared banner photo (PUBLIC_RIBBON_IMAGE) — visible under the burgundy veil */
 .mosc-subpage-ribbon__photo-wash {
   position: absolute;
-  inset: -8% -4%;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
   background-size: cover;
-  background-position: 72% 42%;
+  background-position: 70% 38%;
   background-repeat: no-repeat;
-  opacity: 0.07;
-  filter: grayscale(55%) sepia(18%) contrast(1.05);
-  mix-blend-mode: soft-light;
+  opacity: 0.55;
+  filter: saturate(0.85) sepia(12%) contrast(1.05);
 }
 
 .mosc-subpage-ribbon__veil {
@@ -631,14 +630,8 @@
   }
 
   .mosc-subpage-ribbon__photo-wash {
-    background-position: center 40%;
-    opacity: 0.05;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mosc-subpage-ribbon__photo-wash {
-    mix-blend-mode: normal;
+    background-position: center 38%;
+    opacity: 0.45;
   }
 }
 

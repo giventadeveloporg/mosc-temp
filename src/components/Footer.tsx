@@ -165,7 +165,7 @@ const Footer = () => {
                     <p className="text-gray-400 font-inter text-sm leading-relaxed whitespace-pre-wrap min-w-0 flex-1">
                       {formattedAddress}
                     </p>
-                    <CopyFieldButton value={formattedAddress} label="address" />
+                    <CopyFieldButton value={formattedAddress} label="address" className="footer-copy-btn" />
                   </div>
                 )}
 
@@ -178,7 +178,7 @@ const Footer = () => {
                     >
                       {contactPhone}
                     </a>
-                    <CopyFieldButton value={contactPhone} label="phone number" />
+                    <CopyFieldButton value={contactPhone} label="phone number" className="footer-copy-btn" />
                   </div>
                 )}
 
@@ -191,7 +191,7 @@ const Footer = () => {
                     >
                       {contactEmail}
                     </a>
-                    <CopyFieldButton value={contactEmail} label="email address" />
+                    <CopyFieldButton value={contactEmail} label="email address" className="footer-copy-btn" />
                   </div>
                 )}
               </div>

@@ -1227,7 +1227,6 @@ export default function EventsPage() {
                             url={`/events/${event.id}`}
                             title={event.title || 'Event'}
                             text={event.title || 'Event'}
-                            className="flex-shrink-0 w-10 h-10 rounded-lg bg-violet-100 hover:bg-violet-200 flex items-center justify-center text-violet-700 transition-all duration-300 hover:scale-110"
                           />
                         </div>
                       )}

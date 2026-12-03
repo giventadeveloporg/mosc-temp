@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { PUBLIC_RIBBON_IMAGE } from '@/lib/publicRibbonImage';
 
 export interface SyroPageBannerProps {
   /** Page title shown in uppercase (e.g. "Holy Synod") */
@@ -17,8 +18,8 @@ export interface SyroPageBannerProps {
   /** When true, omit the breadcrumb nav. Title stays in the heading. */
   hideBreadcrumbNav?: boolean;
   /**
-   * Optional atmospheric wash image — embedded full-bleed at very low opacity (not a featured photo).
-   * Omit to use pattern-only ribbon.
+   * Banner photo behind the ribbon. Defaults to the shared PUBLIC_RIBBON_IMAGE so every
+   * inner page shows the same banner; pass a value only to override it on one page.
    */
   heroImageSrc?: string;
   /** @deprecated Wash images are decorative; alt is not shown. Kept for API compatibility. */
@@ -101,7 +102,7 @@ export default function SyroPageBanner({
   breadcrumbFrom = 'home',
   breadcrumbParent,
   hideBreadcrumbNav = false,
-  heroImageSrc,
+  heroImageSrc = PUBLIC_RIBBON_IMAGE,
 }: SyroPageBannerProps) {
   const config = BREADCRUMB_CONFIG[breadcrumbFrom];
   const breadcrumbLinkClass =

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
+import { AlertCircle, CheckCircle2, Loader2, Mail, Phone, Send } from 'lucide-react';
 import { useTenantSettings } from '@/components/TenantSettingsProvider';
 import { MOSC_REDESIGN_FOOTER_QUICK_LINKS, moscRedesignNavPrefetch } from './navConfig';
 import { InstagramIcon } from '@/components/icons/InstagramIcon';
@@ -16,6 +17,14 @@ const FOOTER_SUBMIT_BUTTON_CLASS =
 const FOOTER_SOCIAL_LINK_CLASS =
   'inline-flex items-center justify-center rounded-full p-1 leading-none text-rose-600 transition-colors hover:bg-rose-500/10 hover:text-warmGold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50';
 const FOOTER_SOCIAL_SVG_CLASS = 'block h-7 w-7 shrink-0 overflow-visible';
+
+/** No `px-3` here: a global `.px-3 { padding: 1rem !important }` rule would cover the icon. */
+const FOOTER_ICON_INPUT_CLASS =
+  'w-full pl-10 pr-3 py-2 rounded border border-warmBrown/25 bg-white text-warmBrown-dark placeholder:text-warmGray-dark/55 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-warmGold/45';
+/** Leading icon inside an input (email, phone); turns burgundy while the field has focus. */
+const FOOTER_INPUT_ICON_WRAP_CLASS = 'group relative block';
+const FOOTER_INPUT_ICON_CLASS =
+  'pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-warmGray-dark/70 transition-colors group-focus-within:text-burgundy';
 
 export default function MoscRedesignFooter() {
   const { settings } = useTenantSettings();
@@ -130,22 +139,32 @@ export default function MoscRedesignFooter() {
                 onChange={(e) => setFormData((p) => ({ ...p, full_name: e.target.value }))}
                 className="w-full px-3 py-2 rounded border border-warmBrown/25 bg-white text-warmBrown-dark placeholder:text-warmGray-dark/55 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-warmGold/45"
               />
-              <input
-                type="email"
-                name="email_address"
-                placeholder="Email Address"
-                value={formData.email_address}
-                onChange={(e) => setFormData((p) => ({ ...p, email_address: e.target.value }))}
-                className="w-full px-3 py-2 rounded border border-warmBrown/25 bg-white text-warmBrown-dark placeholder:text-warmGray-dark/55 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-warmGold/45"
-              />
-              <input
-                type="tel"
-                name="phone_number"
-                placeholder="Phone Number"
-                value={formData.phone_number}
-                onChange={(e) => setFormData((p) => ({ ...p, phone_number: e.target.value }))}
-                className="w-full px-3 py-2 rounded border border-warmBrown/25 bg-white text-warmBrown-dark placeholder:text-warmGray-dark/55 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-warmGold/45"
-              />
+              <label className={FOOTER_INPUT_ICON_WRAP_CLASS}>
+                <span className="sr-only">Email Address</span>
+                <Mail className={FOOTER_INPUT_ICON_CLASS} aria-hidden="true" />
+                <input
+                  type="email"
+                  name="email_address"
+                  placeholder="Email Address"
+                  autoComplete="email"
+                  value={formData.email_address}
+                  onChange={(e) => setFormData((p) => ({ ...p, email_address: e.target.value }))}
+                  className={FOOTER_ICON_INPUT_CLASS}
+                />
+              </label>
+              <label className={FOOTER_INPUT_ICON_WRAP_CLASS}>
+                <span className="sr-only">Phone Number</span>
+                <Phone className={FOOTER_INPUT_ICON_CLASS} aria-hidden="true" />
+                <input
+                  type="tel"
+                  name="phone_number"
+                  placeholder="Phone Number"
+                  autoComplete="tel"
+                  value={formData.phone_number}
+                  onChange={(e) => setFormData((p) => ({ ...p, phone_number: e.target.value }))}
+                  className={FOOTER_ICON_INPUT_CLASS}
+                />
+              </label>
               <textarea
                 name="feedback"
                 placeholder="Your Message"
@@ -155,18 +174,40 @@ export default function MoscRedesignFooter() {
                 className="w-full px-3 py-2 rounded border border-warmBrown/25 bg-white text-warmBrown-dark placeholder:text-warmGray-dark/55 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-warmGold/45 resize-none"
               />
               {submitMessage && (
-                <p
-                  className={`text-xs ${submitStatus === 'success' ? 'text-green-700' : 'text-red-600'}`}
-                  role="status"
+                <div
+                  className={`flex items-start gap-3 rounded border-2 border-l-[6px] text-left ${
+                    submitStatus === 'success'
+                      ? 'border-green-700 bg-green-50 text-green-800'
+                      : 'border-burgundy-dark bg-burgundy/10 text-burgundy-dark'
+                  }`}
+                  role={submitStatus === 'success' ? 'status' : 'alert'}
+                  style={{ padding: '12px 14px' }}
                 >
-                  {submitMessage}
-                </p>
+                  {submitStatus === 'success' ? (
+                    <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
+                  ) : (
+                    <AlertCircle className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
+                  )}
+                  <div className="min-w-0">
+                    <strong className="block text-xs font-extrabold uppercase tracking-wider">
+                      {submitStatus === 'success' ? 'Message sent' : 'Please check the form'}
+                    </strong>
+                    <p className="mt-0.5 text-sm font-semibold text-warmBrown-dark" style={{ textAlign: 'left', marginBottom: 0 }}>
+                      {submitMessage}
+                    </p>
+                  </div>
+                </div>
               )}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={FOOTER_SUBMIT_BUTTON_CLASS}
+                className={`${FOOTER_SUBMIT_BUTTON_CLASS} inline-flex items-center justify-center gap-2`}
               >
+                {isSubmitting ? (
+                  <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="h-[18px] w-[18px]" aria-hidden="true" />
+                )}
                 {isSubmitting ? 'Sending...' : 'Submit'}
               </button>
             </form>

@@ -139,8 +139,7 @@ const LiveEventsSection: React.FC = () => {
                                 url={`/events/${liveEvent.event.id}`}
                                 title={liveEvent.event.title || 'Event'}
                                 text={liveEvent.event.title || 'Event'}
-                                className="footer-copy-btn"
-                              />
+                                />
                             )}
                           </span>
                         </div>

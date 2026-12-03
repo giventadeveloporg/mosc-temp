@@ -5,6 +5,7 @@ import {
   buildContactFormEmailHtml,
   uploadContactFormEmailImage,
 } from '@/lib/contactFormEmailTemplate';
+import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
 interface FormData {
   name: string;
@@ -660,30 +661,23 @@ export default function ContactForm() {
       {/* Submit Status Message */}
       {submitStatus !== 'idle' && (
         <div
-          className={`rounded-lg border px-4 py-3 shadow-syro-card-sm ${
+          className={`flex items-start gap-3 rounded-lg border-2 border-l-[6px] px-4 py-3 ${
             submitStatus === 'success'
-              ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
-              : 'bg-red-50 border-red-300 text-red-700'
+              ? 'border-green-700 bg-green-50 text-green-800'
+              : 'border-burgundy-dark bg-burgundy/10 text-burgundy-dark'
           }`}
+          role={submitStatus === 'success' ? 'status' : 'alert'}
         >
-          <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-syro-card-sm">
-              {submitStatus === 'success' ? (
-                <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                </svg>
-              ) : (
-                <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              )}
-            </div>
-            <div>
-              <p className="font-syro-display text-sm font-semibold">
-                {submitStatus === 'success' ? 'Message sent successfully' : 'There was a problem sending your message'}
-              </p>
-              <p className="mt-1 font-syro-primary text-sm text-syro-dark-gray">{submitMessage}</p>
-            </div>
+          {submitStatus === 'success' ? (
+            <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
+          ) : (
+            <AlertCircle className="mt-0.5 h-6 w-6 shrink-0" aria-hidden="true" />
+          )}
+          <div className="min-w-0">
+            <p className="font-syro-display text-xs font-extrabold uppercase tracking-wider">
+              {submitStatus === 'success' ? 'Message sent' : 'Please check the form'}
+            </p>
+            <p className="mt-1 font-syro-primary text-sm font-semibold text-syro-blue">{submitMessage}</p>
           </div>
         </div>
       )}
