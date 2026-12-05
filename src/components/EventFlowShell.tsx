@@ -12,7 +12,7 @@ import { HomeSectionTitle } from '@/components/HomeSectionTitle';
  * section eyebrow/title. `.mh-flow-page` maps the rest of the page's generic markup
  * onto the home tokens (see src/styles/public-flow.css).
  */
-export default function EventFlowShell({ title, children }: { title: string; children: ReactNode }) {
+export default function EventFlowShell({ title, kicker, children }: { title: string; kicker?: string; children: ReactNode }) {
   useLayoutEffect(() => {
     document.body.classList.add('home-page-background', 'events-page-background');
     return () => {
@@ -25,7 +25,7 @@ export default function EventFlowShell({ title, children }: { title: string; chi
       <HomeParticleBackground />
       <div className="home-page-layout mh-flow-page relative z-[1] w-full">
         <header className="mh-flow-titlebar">
-          <HomeSectionEyebrow label="Events" />
+          <HomeSectionEyebrow label={kicker ?? 'Events'} />
           <HomeSectionTitle text={title} />
         </header>
         {children}
