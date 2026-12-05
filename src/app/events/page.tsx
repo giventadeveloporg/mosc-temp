@@ -21,6 +21,7 @@ import {
   fetchPublicSearchPage,
   PUBLIC_EVENT_SEARCH_FIELDS,
 } from '@/lib/publicTypeaheadSearch';
+import { eventListFilters, todayInTimezone } from '@adwiise/site-features/events';
 // import { formatInTimeZone } from 'date-fns-tz';
 
 const EVENTS_PAGE_SIZE = 20; // Minimum events to display per page
@@ -127,7 +128,7 @@ export default function EventsPage() {
         // Build query parameters based on date filter
         // Fetch more events from backend to account for recurring event filtering
         // We fetch BACKEND_FETCH_SIZE events to ensure we have at least EVENTS_PAGE_SIZE after filtering
-        const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD format
+        const today = todayInTimezone(); // site-local date, see @adwiise/site-features/events
 
         // Determine which view we're loading (future or past)
         let loadingPastEvents = showPastEvents;
@@ -140,7 +141,7 @@ export default function EventsPage() {
             page: '0',
             size: '1', // Just need count, not data
             'isActive.equals': 'true',
-            'startDate.greaterThanOrEqual': today
+            'endDate.greaterThanOrEqual': today
           });
           const futureRes = await fetch(`/api/proxy/event-details?${futureQueryParams.toString()}`, { cache: 'no-store' });
           const finalFutureCount = futureRes.ok ? parseInt(futureRes.headers.get('x-total-count') || '0', 10) : 0;
@@ -168,23 +169,12 @@ export default function EventsPage() {
           }
         }
 
-        const extraParams: Record<string, string> = {
-          sort: loadingPastEvents ? 'startDate,desc' : 'startDate,asc',
-          'isActive.equals': 'true',
-        };
-
-        if (searchDateFrom || searchDateTo) {
-          if (searchDateFrom) {
-            extraParams['startDate.greaterThanOrEqual'] = searchDateFrom;
-          }
-          if (searchDateTo) {
-            extraParams['startDate.lessThanOrEqual'] = searchDateTo;
-          }
-        } else if (loadingPastEvents) {
-          extraParams['endDate.lessThan'] = today;
-        } else {
-          extraParams['startDate.greaterThanOrEqual'] = today;
-        }
+        const extraParams: Record<string, string> = eventListFilters({
+          view: loadingPastEvents ? 'past' : 'upcoming',
+          today,
+          dateFrom: searchDateFrom,
+          dateTo: searchDateTo,
+        });
 
         let eventList: EventDetailsDTO[] = [];
         if (searchTitle.trim()) {
