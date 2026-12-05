@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
 import {
   fetchPublishedPublicProfileForPagesServer,
   fetchTenantOrganizationForProfilePagesServer,
 } from '@/lib/profileSiteServer';
 import { ProfileContactPageClient } from '@/components/profile/ProfileContactPageClient';
 import { CopyFieldButton } from '@/components/CopyFieldButton';
+import { ContactForm } from '@adwiise/site-features/contact-form';
+import '@adwiise/site-features/styles.css';
+import '@/styles/site-features-theme.css';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,8 +30,6 @@ export default async function ProfileContactPage() {
     fetchPublishedPublicProfileForPagesServer(),
     fetchTenantOrganizationForProfilePagesServer(),
   ]);
-  if (!profile) notFound();
-
   const address = org ? formatOrgAddress(org) : null;
 
   return (
@@ -38,7 +38,7 @@ export default async function ProfileContactPage() {
         <p className="font-caption text-sm uppercase tracking-widest text-primary mb-2">Contact</p>
         <h1 className="font-heading text-4xl font-semibold text-foreground mb-4">Get in touch</h1>
         <p className="font-body text-muted-foreground mb-8">
-          Collaboration, speaking, or a Perspectives subscription — pick what fits.
+          Have a question? Send us a note below.
         </p>
 
         {address && (
@@ -51,7 +51,14 @@ export default async function ProfileContactPage() {
           </div>
         )}
 
-        <ProfileContactPageClient profile={profile} />
+        <div className="mb-10">
+          <ContactForm
+            heading="Send us a message"
+            intro="We will reply to the email address you enter, and a copy of your message is sent to you."
+          />
+        </div>
+
+        {profile && <ProfileContactPageClient profile={profile} />}
 
         <div className="mt-10 flex flex-wrap gap-4">
           <Link href="/about" className="text-primary font-semibold hover:underline">
