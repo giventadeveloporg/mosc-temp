@@ -26,14 +26,32 @@ import { buildClerkProfileInsert, decideClerkProfileIdentity } from "@/lib/clerk
 import { getSharedAdsensePublisherIdForMeta } from "@/lib/adsense/sharedPublisherId";
 import { BRAND_NAME } from "@/lib/brand";
 
+const MOSC_TEMP_DESC =
+  'Event management, ticketing, membership, and church website for your organization.';
+const MOSC_TEMP_OG_IMAGE = '/images/logos/Current_Edits/MOSC-Main-Header-Logo-New.png';
+
 /** Default tab / SEO titles; pages may override. BrowserTabTitle fills unique titles per route. */
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://www.mosc-temp.com'),
   title: {
     default: `Home | ${BRAND_NAME}`,
     template: `%s | ${BRAND_NAME}`,
   },
-  description: 'Event management, ticketing, membership, and church website for your organization.',
+  description: MOSC_TEMP_DESC,
   applicationName: BRAND_NAME,
+  openGraph: {
+    type: 'website',
+    siteName: BRAND_NAME,
+    title: `Home | ${BRAND_NAME}`,
+    description: MOSC_TEMP_DESC,
+    images: [{ url: MOSC_TEMP_OG_IMAGE, alt: `${BRAND_NAME} logo` }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Home | ${BRAND_NAME}`,
+    description: MOSC_TEMP_DESC,
+    images: [MOSC_TEMP_OG_IMAGE],
+  },
 };
 
 const DEBUG_LAYOUT = process.env.NEXT_PUBLIC_DEBUG_LAYOUT === 'true';
