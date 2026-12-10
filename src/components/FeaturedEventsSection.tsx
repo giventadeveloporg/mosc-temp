@@ -1,5 +1,6 @@
 'use client';
 
+import { eventPath } from '@adwiise/site-features/events';
 import React, { useState, useEffect, useLayoutEffect } from 'react';
 import Link from 'next/link';
 import { formatInTimeZone } from 'date-fns-tz';
@@ -114,7 +115,7 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
                 <div className="featured-event-card-media relative w-full shrink-0 md:w-[70%]">
                   {featuredEvent.media.fileUrl ? (
                     <Link
-                      href={`/events/${featuredEvent.event.id}`}
+                      href={eventPath(featuredEvent.event)}
                       className="block h-full w-full min-h-0"
                       title={`View ${featuredEvent.event.title}`}
                       aria-label={`View ${featuredEvent.event.title}`}
@@ -240,7 +241,7 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
                             <CopyFieldButton value={featuredEvent.event.location} label="address" />
                             {featuredEvent.event.id != null && (
                               <ShareButton
-                                url={`/events/${featuredEvent.event.id}`}
+                                url={eventPath(featuredEvent.event)}
                                 title={featuredEvent.event.title || 'Event'}
                                 text={featuredEvent.event.title || 'Event'}
                                 />
@@ -253,7 +254,7 @@ const FeaturedEventsSection: React.FC<FeaturedEventsSectionProps> = ({
 
                     <div className="featured-event-card-actions">
                       <Link
-                        href={`/events/${featuredEvent.event.id}`}
+                        href={eventPath(featuredEvent.event)}
                         className="flex h-9 min-w-0 flex-1 flex-shrink-0 items-center justify-center gap-1.5 rounded-lg border border-emerald-200/90 bg-emerald-50 shadow-sm transition-all duration-300 hover:scale-[1.02] hover:bg-emerald-100 hover:shadow-md"
                         title="View Event Details"
                         aria-label="View Event Details"

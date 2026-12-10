@@ -1,4 +1,5 @@
 "use client";
+import { eventPath } from '@adwiise/site-features/events';
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSilentListingRefresh } from '@/hooks/useSilentListingRefresh';
 import { useRouter } from "next/navigation";
@@ -1214,7 +1215,7 @@ export default function EventsPage() {
                       {event.id != null && (
                         <div className="px-4 py-3 flex justify-end">
                           <ShareButton
-                            url={`/events/${event.id}`}
+                            url={eventPath(event)}
                             title={event.title || 'Event'}
                             text={event.title || 'Event'}
                           />

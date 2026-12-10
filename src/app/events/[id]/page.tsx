@@ -1,4 +1,6 @@
 "use client";
+import { eventPath } from '@adwiise/site-features/events';
+import { useResolvedEventId } from '@adwiise/site-features/events';
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Image from "next/image";
@@ -127,7 +129,7 @@ function createPlaceholderAvatar(name: string, size: number = 64): string {
 
 export default function EventDetailsPage() {
   const params = useParams();
-  const eventId = params?.id;
+  const eventId = useResolvedEventId(params?.id as string | string[] | undefined);
   const [event, setEvent] = useState<EventDetailsDTO | null>(null);
   const [media, setMedia] = useState<EventMediaDTO[]>([]);
   const [agendaFlyer, setAgendaFlyer] = useState<EventMediaDTO | null>(null);
@@ -838,7 +840,7 @@ export default function EventDetailsPage() {
                       </a>
                       {event.id != null && (
                         <ShareButton
-                          url={`/events/${event.id}`}
+                          url={eventPath(event)}
                           title={event.title || 'Event'}
                           text={event.title || 'Event'}
                         />
@@ -849,7 +851,7 @@ export default function EventDetailsPage() {
                 {!event.location && event.id != null && (
                   <div className="flex items-center gap-3 text-gray-700 w-full sm:w-auto sm:min-w-[280px]">
                     <ShareButton
-                      url={`/events/${event.id}`}
+                      url={eventPath(event)}
                       title={event.title || 'Event'}
                       text={event.title || 'Event'}
                     />
